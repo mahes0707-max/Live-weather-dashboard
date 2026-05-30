@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atmos — Weather Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="favicon.ico">
+<script src="weather.js" defer></script>
+</head>
+<body>
+
+<!-- Starfield -->
+<div class="stars" id="stars"></div>
+
+<!-- Loading -->
+<div class="state-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="state-msg">Fetching weather data…</div>
+</div>
+
+<!-- Error Toast -->
+<div class="error-toast" id="error-toast"></div>
+
+<div class="layout">
+  <!-- Header -->
+  <header>
+    <div class="logo">Live Weather<span>Dashboard</span></div>
+
+    <div style="display:flex;align-items:center;gap:1rem;">
+      <div class="search-wrapper">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="city-search" placeholder="Search city…" autocomplete="off">
+        <button id="search-btn">Go</button>
+      </div>
+      <div class="unit-toggle">
+        <button class="unit-btn active" id="btn-c">°C</button>
+        <button class="unit-btn" id="btn-f">°F</button>
+      </div>
+    </div>
+
+    <div class="header-time">
+      <div class="time" id="live-time">--:--:--</div>
+      <div class="date" id="live-date">---</div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <div class="hero" id="hero-card">
+    <div class="hero-left">
+      <div class="hero-city" id="hero-city">Loading<em>…</em></div>
+      <div class="hero-country" id="hero-country">Fetching location</div>
+      <div class="hero-desc" id="hero-desc">—</div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="stat-humidity">—%</div>
+          <div class="hero-stat-label">Humidity</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="stat-wind">— km/h</div>
+          <div class="hero-stat-label">Wind</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="stat-vis">— km</div>
+          <div class="hero-stat-label">Visibility</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val" id="stat-pressure">— hPa</div>
+          <div class="hero-stat-label">Pressure</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="weather-icon-wrap">
+        <div class="icon-bg"></div>
+        <div class="weather-icon" id="hero-icon">🌤</div>
+      </div>
+      <div class="hero-temp" id="hero-temp">—<sup>°</sup></div>
+      <div class="hero-feels" id="hero-feels">Feels like —</div>
+    </div>
+  </div>
+
+  
+
+  <!-- Detail Panels -->
+  <div class="panels">
+
+    <!-- UV Index -->
+    <div class="card">
+      <div class="card-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        UV Index
+      </div>
+      <div><span class="uv-level" id="uv-val">—</span><span class="uv-label" id="uv-label">—</span></div>
+      <div class="uv-bar-track">
+        <div class="uv-bar-thumb" id="uv-thumb" style="left:0%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.65rem;color:var(--text-muted);margin-top:0.25rem;">
+        <span>Low</span><span>Moderate</span><span>High</span><span>Very High</span>
+      </div>
+    </div>
+
+    <!-- Humidity -->
+    <div class="card" style="text-align:center;">
+      <div class="card-label" style="justify-content:center;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+        Humidity
+      </div>
+      <div class="humidity-ring">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="var(--accent-cool)"
+            stroke-width="8" stroke-linecap="round"
+            stroke-dasharray="251.2" id="humidity-arc" stroke-dashoffset="251.2"
+            style="transition:stroke-dashoffset 1s ease;"/>
+        </svg>
+        <div class="ring-text">
+          <span class="humidity-val" id="humidity-val">—</span>
+          <span class="humidity-unit">%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wind -->
+    <div class="card">
+      <div class="card-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+        Wind
+      </div>
+      <div class="wind-compass">
+        <svg viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="42" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <text x="45" y="13" text-anchor="middle" font-size="10" fill="rgba(200,212,255,0.5)" font-family="DM Sans">N</text>
+          <text x="45" y="84" text-anchor="middle" font-size="10" fill="rgba(200,212,255,0.5)" font-family="DM Sans">S</text>
+          <text x="8" y="49" text-anchor="middle" font-size="10" fill="rgba(200,212,255,0.5)" font-family="DM Sans">W</text>
+          <text x="83" y="49" text-anchor="middle" font-size="10" fill="rgba(200,212,255,0.5)" font-family="DM Sans">E</text>
+          <g id="wind-needle-g" class="wind-needle" style="transform-box:fill-box;transform-origin:center;">
+            <polygon points="45,20 41,50 45,45 49,50" fill="var(--accent-cool)" opacity="0.9"/>
+            <polygon points="45,70 41,50 45,55 49,50" fill="rgba(255,255,255,0.2)"/>
+          </g>
+          <circle cx="45" cy="45" r="4" fill="white" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="wind-speed-big"><span id="wind-speed">—</span></div>
+      <div class="wind-unit" id="wind-unit">km/h — —</div>
+    </div>
+
+    
+
+    
+
+    <!-- Sunrise / Sunset -->
+    <div class="card">
+      <div class="card-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/></svg>
+        Sun
+      </div>
+      <svg class="sun-arc" viewBox="0 0 200 40" id="sun-arc-svg">
+        <defs>
+          <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#ff9f43" stop-opacity="0.3"/>
+            <stop offset="50%" stop-color="#f9ca24" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#ff6b6b" stop-opacity="0.3"/>
+          </linearGradient>
+        </defs>
+        <path d="M10,65 Q100,-20 190,65" fill="none" stroke="url(#arcGrad)" stroke-width="2" stroke-dasharray="4 3"/>
+        <circle id="sun-dot" cx="100" cy="20" r="7" fill="#f9ca24" opacity="0.9">
+          <animate attributeName="opacity" values="0.7;1;0.7" dur="3s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+      <div class="sun-times">
+        <div class="sun-time">
+          <span id="sunrise-time">—</span>
+          <small>Sunrise</small>
+        </div>
+        <div class="sun-time" style="text-align:right;">
+          <span id="sunset-time">—</span>
+          <small>Sunset</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- AQI -->
+    <div class="card" style="grid-column:span 2;">
+      <div class="card-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h2m16 0h2M12 2v2m0 16v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/><circle cx="12" cy="12" r="5"/></svg>
+        Air Quality Index
+      </div>
+      <div style="display:flex;align-items:baseline;gap:0.5rem;">
+        <span class="aqi-val" id="aqi-val">—</span>
+        <span class="aqi-desc" id="aqi-desc">—</span>
+      </div>
+      <div class="aqi-meter">
+        <div class="aqi-marker" id="aqi-marker" style="left:0%"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.62rem;color:var(--text-muted);">
+        <span>Good</span><span>Moderate</span><span>Unhealthy</span><span>Hazardous</span>
+      </div>
+      <div class="aqi-components" id="aqi-comps"></div>
+    </div>
+
+  </div>
+
+
+</div><!-- /layout -->
+
+
+</body>
+</html>
